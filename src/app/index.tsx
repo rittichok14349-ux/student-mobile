@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { Link } from 'expo-router';
 import profile from './profile';
+import Calc from './calc';
 
 
 
@@ -13,8 +14,9 @@ export default function index() {
       <Link href="/counter" style={styles.link}>2.Counter (useState) </Link>
       <Link href="/greet" style={styles.link}>3.Greet (Textlnput)</Link>
       <Link href="/studentlist" style={styles.link}>4.Student List (FlatList)</Link>
-      <Link href="/Student" style={styles.link}>5.Student จาก API</Link>
+      <Link href="/student" style={styles.link}>5.Student จาก API</Link>
       <Link href="/profile" style={styles.link}>6.Profile</Link>
+      <Link href="/calc" style={styles.link}>7.Calc</Link>
     </View>
   )
 }
