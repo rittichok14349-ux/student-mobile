@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
+  Keyboard,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 
@@ -17,13 +19,11 @@ interface CartItem {
 
 const INITIAL_CART: CartItem[] = [
   { id: '1', name: 'ราคาต่อชิ้น (บาท)', priceInput: '', qty: 1 },
-  
 ];
 
 function parseValidPrice(raw: string): number | null {
   const trimmed = raw.trim();
   if (trimmed === '') return null;
-  // อนุญาตเฉพาะตัวเลขและจุดทศนิยมรูปแบบที่ถูกต้อง
   if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
   const num = Number(trimmed);
   if (!Number.isFinite(num) || num <= 0) return null;
@@ -55,7 +55,6 @@ export default function Order() {
     );
   };
 
-  // ตรวจสอบว่าราคาของทุกรายการถูกต้องหรือไม่
   const parsedItems = items.map((item) => ({
     ...item,
     parsedPrice: parseValidPrice(item.priceInput),
@@ -79,6 +78,7 @@ export default function Order() {
   const netTotal = hasInvalidPrice ? 0 : subtotal - discount;
 
   const handleCheckout = () => {
+    Keyboard.dismiss();
     if (hasInvalidPrice) {
       setPaidMessage('กรุณากรอกราคาสินค้า');
       return;
@@ -87,103 +87,111 @@ export default function Order() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.header}>คิดเงิน</Text>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={styles.container}>
+        <View style={styles.card}>
+          <Text style={styles.header}>คิดเงิน</Text>
 
-        {items.map((item) => (
-          <View key={item.id} style={styles.itemRow}>
-            <View style={styles.itemInfo}>
-              <Text style={styles.itemName}>{item.name}</Text>
-              <View style={styles.priceInputRow}>
-                
-                <TextInput
-                  style={styles.priceInput}
-                  value={item.priceInput}
-                  onChangeText={(text) => updatePrice(item.id, text)}
-                  keyboardType="decimal-pad"
-                  placeholder="0.00"
-                  placeholderTextColor="#9ca3af"
-                />
-                <Text style={styles.itemSub}> บาท</Text>
+          {items.map((item) => (
+            <View key={item.id} style={styles.itemRow}>
+              <View style={styles.itemInfo}>
+                <Text style={styles.itemName}>{item.name}</Text>
+                <View style={styles.priceInputRow}>
+                  <TextInput
+                    style={styles.priceInput}
+                    value={item.priceInput}
+                    onChangeText={(text) => updatePrice(item.id, text)}
+                    keyboardType="decimal-pad"
+                    returnKeyType="done"
+                    onSubmitEditing={Keyboard.dismiss}
+                    placeholder="0.00"
+                    placeholderTextColor="#9ca3af"
+                  />
+                  <Text style={styles.itemSub}> บาท</Text>
+                </View>
+              </View>
+
+              <View style={styles.qtyControls}>
+                <TouchableOpacity
+                  style={styles.qtyBtn}
+                  onPress={() => updateQty(item.id, -1)}
+                >
+                  <Text style={styles.qtyBtnText}>−</Text>
+                </TouchableOpacity>
+
+                <Text style={styles.qtyText}>{item.qty}</Text>
+
+                <TouchableOpacity
+                  style={styles.qtyBtn}
+                  onPress={() => updateQty(item.id, 1)}
+                >
+                  <Text style={styles.qtyBtnText}>+</Text>
+                </TouchableOpacity>
               </View>
             </View>
+          ))}
 
-            <View style={styles.qtyControls}>
-              <TouchableOpacity
-                style={styles.qtyBtn}
-                onPress={() => updateQty(item.id, -1)}
-              >
-                <Text style={styles.qtyBtnText}>−</Text>
-              </TouchableOpacity>
+          <View style={styles.divider} />
 
-              <Text style={styles.qtyText}>{item.qty}</Text>
-
-              <TouchableOpacity
-                style={styles.qtyBtn}
-                onPress={() => updateQty(item.id, 1)}
-              >
-                <Text style={styles.qtyBtnText}>+</Text>
-              </TouchableOpacity>
+          {hasInvalidPrice ? (
+            <View style={styles.summaryBox}>
+              <Text style={styles.invalidPriceText}>กรุณากรอกราคาสินค้า</Text>
             </View>
-          </View>
-        ))}
+          ) : (
+            <View style={styles.summaryBox}>
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>ยอดรวม</Text>
+                <Text style={styles.summaryValue}>{subtotal.toFixed(2)} บาท</Text>
+              </View>
 
-        <View style={styles.divider} />
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>
+                  ส่วนลด {subtotal >= 200 ? '(10%)' : '(0%)'}
+                </Text>
+                <Text style={styles.discountValue}>
+                  -{discount.toFixed(2)} บาท
+                </Text>
+              </View>
 
-        {hasInvalidPrice ? (
-          <View style={styles.summaryBox}>
-            <Text style={styles.invalidPriceText}>กรุณากรอกราคาสินค้า</Text>
-          </View>
-        ) : (
-          <View style={styles.summaryBox}>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>ยอดรวม</Text>
-              <Text style={styles.summaryValue}>{subtotal.toFixed(2)} บาท</Text>
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>ยอดสุทธิ</Text>
+                <Text style={styles.totalValue}>{netTotal.toFixed(2)} บาท</Text>
+              </View>
             </View>
+          )}
 
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>
-                ส่วนลด {subtotal >= 200 ? '(10%)' : '(0%)'}
-              </Text>
-              <Text style={styles.discountValue}>
-                -{discount.toFixed(2)} บาท
-              </Text>
-            </View>
+          {paidMessage !== '' && (
+            <Text
+              style={[
+                styles.statusText,
+                hasInvalidPrice
+                  ? styles.errorStatusText
+                  : styles.successStatusText,
+              ]}
+            >
+              {paidMessage}
+            </Text>
+          )}
 
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>ยอดสุทธิ</Text>
-              <Text style={styles.totalValue}>{netTotal.toFixed(2)} บาท</Text>
-            </View>
-          </View>
-        )}
-
-        {paidMessage !== '' && (
-          <Text
-            style={[
-              styles.statusText,
-              hasInvalidPrice ? styles.errorStatusText : styles.successStatusText,
-            ]}
+          <TouchableOpacity
+            style={styles.checkoutButton}
+            onPress={handleCheckout}
           >
-            {paidMessage}
-          </Text>
-        )}
+            <Text style={styles.checkoutText}>ยืนยันคิดเงิน</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.checkoutButton}
-          onPress={handleCheckout}
-        >
-          <Text style={styles.checkoutText}>ยืนยันคิดเงิน</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.push('/shop')}
-        >
-          <Text style={styles.backText}>กลับหน้าร้าน</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => {
+              Keyboard.dismiss();
+              router.push('/shop');
+            }}
+          >
+            <Text style={styles.backText}>กลับหน้าร้าน</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+    </TouchableWithoutFeedback>
   );
 }
 
