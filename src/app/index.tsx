@@ -19,6 +19,7 @@ export default function index() {
       <Link href="/calc" style={styles.link}>7.Calc</Link>
       <Link href="/recipes" style={styles.link}>8. Recipes List (FlatList)</Link>
       <Link href="/students"style={styles.link}>7. Students จาก API </Link>
+      <Link href="/shop" style={styles.link}>8. Shop </Link>
     </ScrollView>
   )
 }

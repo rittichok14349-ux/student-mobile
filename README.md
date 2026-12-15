@@ -54,3 +54,7 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+
+## Figma Prototype
+https://www.figma.com/design/hhFPXlZxr4z85O38OyC4uQ/68319010008-shop?node-id=0-1&t=8zYNadhjfu1WHnn5-1
